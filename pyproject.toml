@@ -1,0 +1,13 @@
+[project]
+name = "ontology-basic"
+version = "0.1.0"
+description = "온톨로지 기초 강의 실습 노트북 (RDF · SPARQL · RDFS · OWL · SHACL)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.3.0",
+    "rdflib>=7.0.0,<8.0.0",
+    "pyshacl>=0.29.0,<1.0.0",
+    "pandas>=2.2.0",
+    "owlrl>=7.1.0"
+]

@@ -1,0 +1,8 @@
+column,dtype,meaning
+record_id,string,원천 레코드 식별자
+route,category,노선 A-D
+service_date,date,운행일
+rides,nullable integer,이용 횟수
+capacity,integer,공급 좌석
+weather,category,날씨 fixture
+source,string,데이터 provenance

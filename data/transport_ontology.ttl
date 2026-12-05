@@ -1,0 +1,225 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix ex:   <http://example.org/edu/transport#> .
+
+# ═══════════════════════════════════════════════════════════════
+# 서울 대중교통 온톨로지 (Seoul Public Transport Ontology)
+# 버전: 1.0.0 | 작성: 온톨로지 데이터사이언스 과정
+# 대응 세션: S01, S02, S03
+# ═══════════════════════════════════════════════════════════════
+
+# ── 온톨로지 메타데이터 ────────────────────────────────────────
+ex:SeoulTransportOntology  a  owl:Ontology ;
+    rdfs:label     "서울 대중교통 운행 온톨로지"@ko ;
+    rdfs:label     "Seoul Public Transport Operations Ontology"@en ;
+    rdfs:comment   "서울시 대중교통 운행 기록, 노선 분류, 기상 조건을 W3C 시맨틱 웹 표준으로 모델링한 교육용 온톨로지입니다."@ko ;
+    owl:versionInfo "1.0.0" .
+
+# ═══════════════════════════════════════════════════════════════
+#  1. 클래스 계층 (Class Hierarchy)
+# ═══════════════════════════════════════════════════════════════
+
+# ── 최상위 클래스 ──
+ex:TransportRecord  a  rdfs:Class ;
+    rdfs:label    "운행 레코드"@ko ;
+    rdfs:label    "Transport Record"@en ;
+    rdfs:comment  "단일 노선의 일별 운행 기록을 나타내는 원자적 단위"@ko .
+
+ex:TransportRoute  a  rdfs:Class ;
+    rdfs:label    "운송 노선"@ko ;
+    rdfs:label    "Transport Route"@en ;
+    rdfs:comment  "대중교통 노선의 최상위 분류 개념"@ko .
+
+ex:WeatherCondition  a  rdfs:Class ;
+    rdfs:label    "기상 조건"@ko ;
+    rdfs:label    "Weather Condition"@en ;
+    rdfs:comment  "운행 당일의 기상 상태를 분류하는 개념"@ko .
+
+# ── 노선 하위 클래스 (Route Subclasses) ──
+# S02/S03의 시맨틱 피처 롤업에 사용
+ex:TrunkRoute  a  rdfs:Class ;
+    rdfs:subClassOf  ex:TransportRoute ;
+    rdfs:label       "간선 노선 (Trunk)"@ko ;
+    rdfs:comment     "도심 주요 축을 운행하는 간선 버스 노선 (파랑)"@ko .
+
+ex:BranchRoute  a  rdfs:Class ;
+    rdfs:subClassOf  ex:TransportRoute ;
+    rdfs:label       "지선 노선 (Branch)"@ko ;
+    rdfs:comment     "간선 노선과 주거지를 연결하는 지선 버스 노선 (초록)"@ko .
+
+ex:CircularRoute  a  rdfs:Class ;
+    rdfs:subClassOf  ex:TransportRoute ;
+    rdfs:label       "순환 노선 (Circular)"@ko ;
+    rdfs:comment     "도심 내 순환 운행하는 버스 노선 (노랑)"@ko .
+
+ex:NightRoute  a  rdfs:Class ;
+    rdfs:subClassOf  ex:TransportRoute ;
+    rdfs:label       "심야 노선 (Night)"@ko ;
+    rdfs:comment     "심야 시간대(23:30~05:00) 운행하는 올빼미 버스 노선"@ko .
+
+# ── 기상 하위 클래스 (Weather Subclasses) ──
+ex:ClearWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "맑음"@ko .
+
+ex:CloudyWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "흐림"@ko .
+
+ex:RainyWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "비"@ko .
+
+ex:SnowyWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "눈"@ko .
+
+# ── 기상 심각도 그룹 (Weather Severity) ──
+# S02/S03의 시맨틱 피처 롤업에 사용
+ex:MildWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "온화 기상"@ko ;
+    rdfs:comment     "맑음/흐림 등 운행에 큰 영향 없는 기상 조건"@ko .
+
+ex:SevereWeather  a  rdfs:Class ;
+    rdfs:subClassOf  ex:WeatherCondition ;
+    rdfs:label       "악천후"@ko ;
+    rdfs:comment     "비/눈 등 운행 지연 및 수요 변동이 큰 기상 조건"@ko .
+
+ex:ClearWeather   rdfs:subClassOf  ex:MildWeather .
+ex:CloudyWeather  rdfs:subClassOf  ex:MildWeather .
+ex:RainyWeather   rdfs:subClassOf  ex:SevereWeather .
+ex:SnowyWeather   rdfs:subClassOf  ex:SevereWeather .
+
+# ═══════════════════════════════════════════════════════════════
+#  2. 속성 정의 (Property Definitions)
+# ═══════════════════════════════════════════════════════════════
+
+# ── 데이터 속성 (Datatype Properties) ──
+ex:recordId  a  rdf:Property ;
+    rdfs:label   "레코드 ID"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   xsd:string ;
+    rdfs:comment "운행 레코드의 고유 식별자 (예: T001)"@ko .
+
+ex:rides  a  rdf:Property ;
+    rdfs:label   "탑승 승객수"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   xsd:integer ;
+    rdfs:comment "해당 운행의 총 탑승 승객 수"@ko .
+
+ex:capacity  a  rdf:Property ;
+    rdfs:label   "차량 정원"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   xsd:integer ;
+    rdfs:comment "차량의 최대 수용 인원"@ko .
+
+ex:serviceDate  a  rdf:Property ;
+    rdfs:label   "운행일"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   xsd:date ;
+    rdfs:comment "운행이 이루어진 날짜"@ko .
+
+ex:loadFactor  a  rdf:Property ;
+    rdfs:label   "탑승률"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   xsd:decimal ;
+    rdfs:comment "승객수 / 정원 비율 (0.0 ~ 1.0+)"@ko .
+
+# ── 객체 속성 (Object Properties) ──
+ex:hasRoute  a  rdf:Property ;
+    rdfs:label   "운행 노선"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   ex:TransportRoute ;
+    rdfs:comment "운행 레코드가 속한 노선"@ko .
+
+ex:hasWeather  a  rdf:Property ;
+    rdfs:label   "기상 조건"@ko ;
+    rdfs:domain  ex:TransportRecord ;
+    rdfs:range   ex:WeatherCondition ;
+    rdfs:comment "운행 당일의 기상 상태"@ko .
+
+# ── OWL 역관계 공리 (Inverse Properties) ──
+ex:servesRecord  a  rdf:Property ;
+    rdfs:label   "소속 레코드"@ko ;
+    rdfs:domain  ex:TransportRoute ;
+    rdfs:range   ex:TransportRecord ;
+    rdfs:comment "해당 노선에 속한 운행 레코드 (hasRoute의 역관계)"@ko .
+
+ex:hasRoute  owl:inverseOf  ex:servesRecord .
+
+# ═══════════════════════════════════════════════════════════════
+#  3. 노선 인스턴스 (Route Instances)
+# ═══════════════════════════════════════════════════════════════
+
+# ── 간선 노선 (Trunk Routes) ──
+ex:Route_A  a  ex:TrunkRoute ;
+    rdfs:label  "간선 A 노선 (강남↔여의도)"@ko ;
+    ex:capacity  55 .
+
+ex:Route_E  a  ex:TrunkRoute ;
+    rdfs:label  "간선 E 노선 (서울역↔잠실)"@ko ;
+    ex:capacity  55 .
+
+# ── 지선 노선 (Branch Routes) ──
+ex:Route_B  a  ex:BranchRoute ;
+    rdfs:label  "지선 B 노선 (신림↔관악)"@ko ;
+    ex:capacity  60 .
+
+ex:Route_F  a  ex:BranchRoute ;
+    rdfs:label  "지선 F 노선 (목동↔영등포)"@ko ;
+    ex:capacity  60 .
+
+# ── 순환 노선 (Circular Routes) ──
+ex:Route_C  a  ex:CircularRoute ;
+    rdfs:label  "순환 C 노선 (종로 순환)"@ko ;
+    ex:capacity  65 .
+
+ex:Route_G  a  ex:CircularRoute ;
+    rdfs:label  "순환 G 노선 (마포 순환)"@ko ;
+    ex:capacity  65 .
+
+# ── 심야 노선 (Night Routes) ──
+ex:Route_D  a  ex:NightRoute ;
+    rdfs:label  "심야 D 노선 (신촌↔강남)"@ko ;
+    ex:capacity  70 .
+
+ex:Route_H  a  ex:NightRoute ;
+    rdfs:label  "심야 H 노선 (홍대↔건대)"@ko ;
+    ex:capacity  70 .
+
+# ── CSV 연계 노선 단축 식별자 (A, B, C, D) ──
+ex:A  owl:sameAs  ex:Route_A ;
+      a  ex:TrunkRoute ;
+      rdfs:label  "간선 A 노선"@ko .
+
+ex:B  owl:sameAs  ex:Route_B ;
+      a  ex:BranchRoute ;
+      rdfs:label  "지선 B 노선"@ko .
+
+ex:C  owl:sameAs  ex:Route_C ;
+      a  ex:CircularRoute ;
+      rdfs:label  "순환 C 노선"@ko .
+
+ex:D  owl:sameAs  ex:Route_D ;
+      a  ex:NightRoute ;
+      rdfs:label  "심야 D 노선"@ko .
+
+# ═══════════════════════════════════════════════════════════════
+#  4. 기상 인스턴스 (Weather Instances)
+# ═══════════════════════════════════════════════════════════════
+
+ex:Clear  a  ex:ClearWeather ;
+    rdfs:label  "맑음"@ko .
+
+ex:Cloud  a  ex:CloudyWeather ;
+    rdfs:label  "흐림"@ko .
+
+ex:Rain  a  ex:RainyWeather ;
+    rdfs:label  "비"@ko .
+
+ex:Snow  a  ex:SnowyWeather ;
+    rdfs:label  "눈"@ko .
